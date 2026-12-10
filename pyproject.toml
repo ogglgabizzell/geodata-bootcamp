@@ -1,0 +1,10 @@
+[project]
+name = "geodata-bootcamp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pooch>=1.9.0",
+    "xarray>=2026.12.0",
+]
