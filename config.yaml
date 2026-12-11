@@ -1,0 +1,11 @@
+datasets:
+  ceres:
+    short_name: CERES_EBAF
+    version: Edition4.2.1
+    format: netcdf
+    start_date: "2020-01-01"
+    end_date: "2020-12-31"
+
+data_paths:
+  raw: ./data/raw
+  subsetted: ./data/subsetted
