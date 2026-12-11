@@ -7,5 +7,5 @@ datasets:
     end_date: "2020-12-31"
 
 data_paths:
-  raw: ./data/raw
-  subsetted: ./data/subsetted
+  raw: data/raw  # TODO relative paths are not good move those to utils
+  subsetted: data/subsetted

@@ -15,6 +15,8 @@ logger = logging.getLogger(__name__)
 _auth: earthaccess.Auth | None = (
     None  # this is here in case theres a FE in the future and we need to stay logged in for mult. downloads
 )
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config.yaml"
 
 
 def ensure_logged_in() -> earthaccess.Auth:
@@ -66,7 +68,7 @@ def download_dataset(
     filename = (
         results[idx].data_links()[0].split("/")[-1]
     )  # yes these should not be hardcoded but for this isolated case they are! for now!
-    path_to_file = Path(output_dir) / filename
+    path_to_file = PROJECT_ROOT / output_dir / filename
     if os.path.exists(path_to_file):
         logger.info("Requested file already exists locally, will read from disk")
         return path_to_file
@@ -77,7 +79,7 @@ def download_dataset(
     return earthaccess.download(results[idx], output_dir, show_progress=False)[0]  # returns a list of links per granule
 
 
-def load_config(config_path: str | Path = "config.yaml") -> dict[str, Any]:
+def load_config(config_path: str | Path = CONFIG_PATH) -> dict[str, Any]:
     """Load key-value settings from a flat YAML configuration file.
 
     Args:

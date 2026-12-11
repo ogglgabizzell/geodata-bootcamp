@@ -4,17 +4,16 @@ from pathlib import Path
 import xarray as xr
 from matplotlib import pyplot as plt
 
-from exceptions import CorruptDataError
-from utils import download_dataset, load_config, save_data
+from assignments.utils.exceptions import CorruptDataError
+from assignments.utils.utils import PROJECT_ROOT, download_dataset, load_config, save_data
 
 plt.rcParams["figure.figsize"] = (12, 6)
-logger = logging.logger("INFO")
+logger = logging.getLogger("INFO")
 
 
 def open_downloaded_ceres(filepath: str):
     """ "TODO"""
 
-    print(type(xr.open_dataset(filepath)))
     try:
         ds = xr.open_dataset(filepath)
         # apparently the above is lazy so need to read a fraction to assure no data corruption
@@ -47,8 +46,8 @@ def get_ceres_data(dataset_name: str) -> xr.Dataset:
     end_date = entry["end_date"]
     temporal = (start_date, end_date)
 
-    raw_dir = config.get("data_paths", {}).get("raw", "./data/raw")
-    Path(raw_dir).mkdir(parents=True, exist_ok=True)
+    raw_dir = config.get("data_paths", {}).get("raw", "/data/raw")
+    Path(PROJECT_ROOT / raw_dir).mkdir(parents=True, exist_ok=True)
 
     downloaded_filepath = download_dataset(
         short_name=short_name,
@@ -66,8 +65,16 @@ def get_ceres_data(dataset_name: str) -> xr.Dataset:
     if task_subset.sizes["time"] == 0:
         raise ValueError(f"No measurements found between {entry['start_date']} and {entry['end_date']}")
 
-    processed_dir = config.get("data_paths", {}).get("raw", "./data/processed")
+    processed_dir = config.get("data_paths", {}).get("raw", "/data/processed")
     filename = f"{short_name}_{cfg_version}_{start_date}_{end_date}.nc"
-    processed_path = Path(processed_dir) / filename
+    processed_path = PROJECT_ROOT / processed_dir / filename
     save_data(task_subset, processed_path)
     logger.info(f"Data saved successfully at {processed_path}")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    get_ceres_data("ceres")
