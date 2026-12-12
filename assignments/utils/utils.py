@@ -121,3 +121,31 @@ def save_data(ds: xr.Dataset, dest: Path) -> Path:
         tmp.unlink(missing_ok=True)
         raise
     return dest
+
+
+def find_var_name_candidates(variables: dict[str:str], search_str: str) -> dict[str:str]:
+    """ "TODO
+    helper to find chort names of vars, jsut in case there isnt a better way i discover later!
+    """
+
+    lower_str = search_str.lower().strip()
+
+    res_cands = dict()
+
+    long_names = {name: v.attrs["long_name"] for name, v in variables.items() if "long_name" in v.attrs}
+
+    for name, var in long_names.items():
+        if lower_str in var.lower().strip():
+            res_cands[name] = var
+
+    if res_cands:
+        return res_cands
+
+    # check separate words if no full string match
+    separate_words = lower_str.split()
+    for _, var in long_names.items():
+        for w in separate_words:
+            if w in var.lower().strip():
+                res_cands[w] = var
+
+    return res_cands
