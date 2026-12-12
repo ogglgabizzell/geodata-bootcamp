@@ -24,7 +24,7 @@ def open_downloaded_ceres(filepath: str):
         raise CorruptDataError(f"Cannot read {filepath}") from e
 
 
-def get_ceres_data(dataset_name: str) -> xr.Dataset:
+def get_ceres_data() -> xr.Dataset:
     """Download a configured dataset granule and open it with xarray.
 
     Args:
@@ -34,6 +34,7 @@ def get_ceres_data(dataset_name: str) -> xr.Dataset:
     Returns:
         xr.Dataset: Opened xarray dataset from the downloaded NetCDF file.
     """
+    dataset_name = "ceres"
     config = load_config()
     datasets = config.get("datasets", {})
     if dataset_name not in datasets:
@@ -70,6 +71,7 @@ def get_ceres_data(dataset_name: str) -> xr.Dataset:
     processed_path = PROJECT_ROOT / processed_dir / filename
     save_data(task_subset, processed_path)
     logger.info(f"Data saved successfully at {processed_path}")
+    return task_subset
 
 
 if __name__ == "__main__":
