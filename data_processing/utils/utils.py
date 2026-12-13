@@ -8,6 +8,8 @@ import xarray as xr
 import yaml
 from dotenv import load_dotenv
 
+from data_processing.utils.exceptions import CorruptDataError
+
 load_dotenv()
 
 logger = logging.getLogger(__name__)
@@ -40,45 +42,6 @@ def ensure_logged_in() -> earthaccess.Auth:
     raise RuntimeError("Earthdata authentication failed. Check .env or ~/.netrc.")
 
 
-def download_dataset(
-    short_name: str,
-    version: str,
-    temporal: tuple[str, str],
-    output_dir: str,
-) -> list[str]:
-    """Search and download matching Earthdata granules to a local directory.
-
-    Args:
-        short_name: Dataset short name in NASA CMR.
-        version: Dataset version string.
-        temporal: Inclusive start and end date strings as (start, end).
-        output_dir: Destination folder for downloaded files.
-
-    Returns:
-        list[str]: Paths to downloaded local files.
-    """
-    ensure_logged_in()
-    logger.info(f"Searching for available {short_name} {version} datasets in {temporal} time period")
-    results = earthaccess.search_data(
-        short_name=short_name,
-        version=version,
-        temporal=temporal,
-    )
-    idx = 0  # download just the first granule, needed data fully overlaps in the two
-    filename = (
-        results[idx].data_links()[0].split("/")[-1]
-    )  # yes these should not be hardcoded but for this isolated case they are! for now!
-    path_to_file = PROJECT_ROOT / output_dir / filename
-    if os.path.exists(path_to_file):
-        logger.info("Requested file already exists locally, will read from disk")
-        return path_to_file
-
-    logger.info(
-        "Downloading data..."
-    )  # TODO add progress bar here? show_progress=True doesnt work that well in terminal
-    return earthaccess.download(results[idx], output_dir, show_progress=False)[0]  # returns a list of links per granule
-
-
 def load_config(config_path: str | Path = CONFIG_PATH) -> dict[str, Any]:
     """Load key-value settings from a flat YAML configuration file.
 
@@ -100,6 +63,7 @@ def load_config(config_path: str | Path = CONFIG_PATH) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError(f"Expected top-level mapping in {path}, got {type(data).__name__}.")
 
+    # TODO parse into a pydantic model instead of returing a dict
     return data
 
 
@@ -149,3 +113,74 @@ def find_var_name_candidates(variables: dict[str:str], search_str: str) -> dict[
                 res_cands[w] = var
 
     return res_cands
+
+
+def process_dataset_arguments(cfg: dict) -> dict:
+    """
+    Extract data load parameters for a given dataset
+    Args:
+        cfg: parsed dict extracted from config.json
+    Returns:
+        a dictionary with arguments specific to the dataset
+    """
+    kwargs = {
+        "short_name": cfg["short_name"],
+        "version": cfg.get("version"),
+        "temporal": (cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None,
+        "bounding_box": tuple(cfg["bbox"]) if cfg.get("bbox") else None,
+    }
+    return {k: v for k, v in kwargs.items() if v is not None}
+
+
+def process_subsetting_argumets(cfg: dict):
+
+    # TODO add case for strict selection not just slices
+    time_val = slice(cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None
+    bbox = cfg.get("bbox") if cfg.get("bbox") else None
+    if bbox:
+        lat_start = bbox[1]
+        lat_end = bbox[-1]
+        lat = slice(lat_start, lat_end)
+        lon_start = bbox[0]
+        lon_end = bbox[2]
+        lon = slice(lon_start, lon_end)
+
+    kwargs = {
+        "time": time_val,
+        "lat": lat,
+        "lon": lon,
+    }
+    kwargs = {k: v for k, v in kwargs.items() if v is not None}
+    if not kwargs:
+        raise ValueError("No subsetting variables specified in configs but subsetting called.")
+
+    return kwargs
+
+
+def find_existing_data(filenames: list[str], dir: str) -> tuple[list[int], list[Path]]:
+    """ "TODO"""
+    idx_to_download = list()
+    existing_paths = list()
+    for idx, name in enumerate(filenames):
+        path_to_file = PROJECT_ROOT / dir / name
+        if os.path.exists(
+            path_to_file
+        ):  # TODO also do some sort of file corruption check here eg comparing size on disk w granule metadata
+            existing_paths.append(path_to_file)
+            logger.debug(f"One of requested files {name} already exists locally, will read from disk")
+        else:
+            idx_to_download.append(idx)
+
+    return idx_to_download, existing_paths
+
+
+def open_downloaded_dataset(filepath: str):
+    """TODO"""
+    try:
+        ds = xr.open_mfdataset(filepath, parallel=True, combine="by_coords")
+        # apparently the above is lazy so need to read a fraction to assure no data corruption
+        first_var = next(iter(ds.data_vars))
+        ds[first_var].isel({d: 0 for d in ds[first_var].dims}).load()
+        return ds
+    except (OSError, ValueError, RuntimeError) as e:
+        raise CorruptDataError(f"Cannot read {filepath}") from e
