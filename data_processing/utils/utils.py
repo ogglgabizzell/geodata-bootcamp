@@ -1,3 +1,5 @@
+import hashlib
+import json
 import logging
 import os
 from pathlib import Path
@@ -123,10 +125,13 @@ def process_dataset_arguments(cfg: dict) -> dict:
     Returns:
         a dictionary with arguments specific to the dataset
     """
+    temporal = cfg.get("temporal") or (
+        (cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None
+    )
     kwargs = {
         "short_name": cfg["short_name"],
         "version": cfg.get("version"),
-        "temporal": (cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None,
+        "temporal": tuple(temporal) if temporal else None,
         "bounding_box": tuple(cfg["bbox"]) if cfg.get("bbox") else None,
     }
     return {k: v for k, v in kwargs.items() if v is not None}
@@ -135,7 +140,10 @@ def process_dataset_arguments(cfg: dict) -> dict:
 def process_subsetting_argumets(cfg: dict):
 
     # TODO add case for strict selection not just slices
-    time_val = slice(cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None
+    temporal = cfg.get("temporal") or (
+        (cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None
+    )
+    time_val = slice(temporal[0], temporal[1]) if temporal else None
     bbox = cfg.get("bbox") if cfg.get("bbox") else None
     if bbox:
         lat_start = bbox[1]
@@ -176,11 +184,20 @@ def find_existing_data(filenames: list[str], dir: str) -> tuple[list[int], list[
 
 def open_downloaded_dataset(filepath: str):
     """TODO"""
+
     try:
-        ds = xr.open_mfdataset(filepath, parallel=True, combine="by_coords")
+        ds = xr.open_mfdataset(filepath, parallel=True, combine="by_coords", errors="warn")
         # apparently the above is lazy so need to read a fraction to assure no data corruption
         first_var = next(iter(ds.data_vars))
         ds[first_var].isel({d: 0 for d in ds[first_var].dims}).load()
         return ds
     except (OSError, ValueError, RuntimeError) as e:
         raise CorruptDataError(f"Cannot read {filepath}") from e
+
+
+def processed_path(params: dict, out_dir: Path) -> Path:
+    """Deterministic filename: readable prefix + hash of everything that affects the output."""
+    payload = json.dumps({"params": params}, sort_keys=True, default=str)
+    digest = hashlib.sha256(payload.encode()).hexdigest()[:10]
+    print(out_dir)
+    return out_dir / f"{params['short_name']}_{digest}.nc"

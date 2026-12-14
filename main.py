@@ -2,9 +2,7 @@ import logging
 
 from dotenv import load_dotenv
 
-from data_processing.loader import fetch_dataset
-from data_processing.processor import preprocess_raw_dataset
-from data_processing.utils.utils import open_downloaded_dataset
+from data_processing.pipeline import run_pipeline
 
 logging.basicConfig(
     level=logging.INFO,
@@ -13,8 +11,5 @@ logging.basicConfig(
 
 if __name__ == "__main__":
     load_dotenv()
-    local_data_path = fetch_dataset("avhrr")
-    pp_data_path = preprocess_raw_dataset("avhrr", local_data_path)
+    pp_data_path = run_pipeline("avhrr")
     print(pp_data_path)
-    data = open_downloaded_dataset(pp_data_path)
-    print(data)

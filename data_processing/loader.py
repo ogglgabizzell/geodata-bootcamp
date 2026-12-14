@@ -34,7 +34,7 @@ def fetch_from_earthdata(params: dict, output_dir: str) -> list[str]:
     short_name = kwargs.get("short_name")
     version = kwargs.get("version", "latest")
     temporal = kwargs.get("temporal", "unbound")
-    bbox = kwargs.get("bbox", "unbound")
+    bbox = kwargs.get("bounding_box", "unbound")
     granule_idx = params.get("granule_idx", list())
     logger.info(
         f"Searching for available {short_name} {version} datasets in {temporal} time period in {bbox} coordinates"
