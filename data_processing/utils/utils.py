@@ -70,28 +70,41 @@ def load_config(config_path: str | Path = CONFIG_PATH) -> dict[str, Any]:
 
 
 def save_data(ds: xr.Dataset, dest: Path) -> Path:
-    """
-    TODO add docstring
-    """
+    """Save an xarray Dataset to NetCDF if destination does not exist.
 
+    Args:
+        ds: Dataset to write to disk.  # Documented ds argument.
+        dest: Target NetCDF file path.  # Documented dest argument.
+
+    Returns:
+        Path: Destination path of the existing or newly written file.
+    """
     if os.path.exists(dest):
-        logging.info("File already exists, not overwriting")
+        logger.info("File already exists, not overwriting")
         return dest
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     try:
+        logger.debug(f"Writing dataset to temporary file '{tmp}'")
         ds.to_netcdf(tmp)
         os.replace(tmp, dest)
     except BaseException:
+        logger.error(f"Failed saving dataset to '{dest}'; cleaning up temporary file")
         tmp.unlink(missing_ok=True)
         raise
     return dest
 
 
 def find_var_name_candidates(variables: dict[str:str], search_str: str) -> dict[str:str]:
-    """ "TODO
-    helper to find chort names of vars, jsut in case there isnt a better way i discover later!
+    """Find variable names whose ``long_name`` matches a search string.
+
+    Args:
+        variables: Mapping of variable names to xarray DataArrays.
+        search_str: Text to match against variable ``long_name`` attributes.
+
+    Returns:
+        dict[str, str]: Matching variable names or words mapped to ``long_name``.
     """
 
     lower_str = search_str.lower().strip()
@@ -138,7 +151,14 @@ def process_dataset_arguments(cfg: dict) -> dict:
 
 
 def process_subsetting_argumets(cfg: dict):
+    """Build coordinate slice arguments for subsetting a dataset.
 
+    Args:
+        cfg: Dataset configuration dictionary with time and bounding-box settings.
+
+    Returns:
+        dict[str, slice]: Mapping of dimension names to coordinate slices.
+    """
     # TODO add case for strict selection not just slices
     temporal = cfg.get("temporal") or (
         (cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None
@@ -160,13 +180,22 @@ def process_subsetting_argumets(cfg: dict):
     }
     kwargs = {k: v for k, v in kwargs.items() if v is not None}
     if not kwargs:
+        logger.error("No subsetting variables found in dataset configuration.")
         raise ValueError("No subsetting variables specified in configs but subsetting called.")
 
     return kwargs
 
 
 def find_existing_data(filenames: list[str], dir: str) -> tuple[list[int], list[Path]]:
-    """ "TODO"""
+    """Separate granule filenames into download indices and existing local paths.
+
+    Args:
+        filenames: Expected local granule filenames.
+        dir: Subdirectory relative to ``PROJECT_ROOT`` holding raw files.
+
+    Returns:
+        tuple[list[int], list[Path]]: Indices to download and paths already on disk.
+    """
     idx_to_download = list()
     existing_paths = list()
     for idx, name in enumerate(filenames):
@@ -183,7 +212,14 @@ def find_existing_data(filenames: list[str], dir: str) -> tuple[list[int], list[
 
 
 def open_downloaded_dataset(filepath: str):
-    """TODO"""
+    """Open dataset file(s) with xarray and read a sample to check integrity.
+
+    Args:
+        filepath: File path, path list, or pattern passed to ``xr.open_mfdataset``.
+
+    Returns:
+        xr.Dataset: Opened xarray dataset.
+    """
 
     try:
         ds = xr.open_mfdataset(filepath, parallel=True, combine="by_coords", errors="warn")
@@ -196,7 +232,14 @@ def open_downloaded_dataset(filepath: str):
 
 
 def processed_path(params: dict, out_dir: Path) -> Path:
-    """Deterministic filename: readable prefix + hash of everything that affects the output."""
+    """Deterministic filename: readable prefix + hash of everything that affects the output.
+    Args:
+        params: dataset config used to calculate the hash
+        out_dir: path to folder for output file relative to project root
+
+    Returns:
+        full path for file to be written to
+    """
     payload = json.dumps({"params": params}, sort_keys=True, default=str)
     digest = hashlib.sha256(payload.encode()).hexdigest()[:10]
     print(out_dir)

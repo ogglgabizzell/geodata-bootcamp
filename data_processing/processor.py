@@ -16,18 +16,35 @@ KNOWN_STEPS = {"subset", "aggregate"}
 
 
 def subset_data(raw_dataset, params: dict) -> Dataset:
-    """ "TODO"""
+    """Subset an xarray Dataset using configured coordinate slices.
 
+    Args:
+        dataset_path: Dataset path or object passed to subsetting.
+        params: Dataset configuration containing subsetting bounds.
+
+    Returns:
+        xr.Dataset: Subsetted xarray Dataset.
+    """
     kwargs = process_subsetting_argumets(params)
     subs_dataset = raw_dataset.sel(**kwargs)
 
     if subs_dataset.sizes["time"] == 0:
+        logger.warning(f"Subsetting produced zero time steps for {kwargs}")
         raise ValueError(f"No measurements found for {kwargs}")
 
     return subs_dataset
 
 
-def aggregate_data(dataset, aggr_params):
+def aggregate_data(dataset: Dataset, aggr_params: dict) -> Dataset:
+    """Resample and aggregate an xarray Dataset over configured dimensions.
+
+    Args:
+        dataset: Input xarray Dataset to aggregate.
+        params: Aggregation configuration mapping.
+
+    Returns:
+        xr.Dataset: Aggregated xarray Dataset.
+    """
 
     if not aggr_params:
         raise ValueError("No aggregation parameters were specified but aggregation called.")
@@ -38,7 +55,16 @@ def aggregate_data(dataset, aggr_params):
 
 
 def preprocess_raw_dataset(dataset_path: Path, params: dict, out_dir: Path) -> Path:
+    """Run configured preprocessing steps on raw data and save the output.
 
+    Args:
+        dataset_path: Path or paths to raw input dataset files.
+        params: Dataset configuration specifying steps and parameters.
+        out_dir: Output directory for preprocessed NetCDF files.
+
+    Returns:
+        Path: Path to the saved preprocessed NetCDF file.
+    """
     steps = params.get("pp_steps")
     if not steps:
         raise ValueError("No preprocessing parameters were specified byt preprocessing called.")
