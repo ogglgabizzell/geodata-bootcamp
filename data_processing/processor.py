@@ -4,14 +4,9 @@ from pathlib import Path
 
 from xarray import Dataset
 
-from data_processing.utils.utils import (
-    open_downloaded_dataset,
-    process_subsetting_argumets,
-    processed_path,
-    save_data,
-)
+from data_processing.utils.utils import process_subsetting_argumets
 
-logger = logging.getLogger("INFO")
+logger = logging.getLogger(__name__)
 KNOWN_STEPS = {"subset", "aggregate"}
 
 
@@ -54,13 +49,12 @@ def aggregate_data(dataset: Dataset, aggr_params: dict) -> Dataset:
     return ds_resampled
 
 
-def preprocess_raw_dataset(dataset_path: Path, params: dict, out_dir: Path) -> Path:
+def preprocess_raw_dataset(dataset: Dataset, params: dict) -> Path:
     """Run configured preprocessing steps on raw data and save the output.
 
     Args:
         dataset_path: Path or paths to raw input dataset files.
         params: Dataset configuration specifying steps and parameters.
-        out_dir: Output directory for preprocessed NetCDF files.
 
     Returns:
         Path: Path to the saved preprocessed NetCDF file.
@@ -72,24 +66,14 @@ def preprocess_raw_dataset(dataset_path: Path, params: dict, out_dir: Path) -> P
     if unknown:
         raise ValueError(f"Unknown preprocess steps: {sorted(unknown)}")
 
-    out_path = processed_path(params, out_dir)
-    if out_path.exists():
-        logger.info(f"Using cached {out_path}")
-        return out_path
-
-    dataset = open_downloaded_dataset(dataset_path)
-
     if "subset" in steps:
-        logging.info("Subsetting data")
+        logger.info("Subsetting data...")
         dataset = subset_data(dataset, params)
     if "aggregate" in steps:
-        logging.info("Aggregating data")
+        logger.info("Aggregating data...")
         dataset = aggregate_data(dataset, params.get("aggr_params"))
 
     dataset.attrs["preprocess_steps"] = json.dumps(sorted(steps))
     dataset.attrs["preprocess_params"] = json.dumps(params, sort_keys=True, default=str)
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    save_data(dataset, out_path)
-
-    return out_path
+    return dataset

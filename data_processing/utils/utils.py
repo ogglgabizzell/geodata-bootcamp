@@ -8,11 +8,8 @@ from typing import Any
 import earthaccess
 import xarray as xr
 import yaml
-from dotenv import load_dotenv
 
 from data_processing.utils.exceptions import CorruptDataError
-
-load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -73,8 +70,8 @@ def save_data(ds: xr.Dataset, dest: Path) -> Path:
     """Save an xarray Dataset to NetCDF if destination does not exist.
 
     Args:
-        ds: Dataset to write to disk.  # Documented ds argument.
-        dest: Target NetCDF file path.  # Documented dest argument.
+        ds: Dataset to write to disk.
+        dest: Target NetCDF file path.
 
     Returns:
         Path: Destination path of the existing or newly written file.
@@ -164,14 +161,12 @@ def process_subsetting_argumets(cfg: dict):
         (cfg.get("start"), cfg.get("end")) if cfg.get("start") or cfg.get("end") else None
     )
     time_val = slice(temporal[0], temporal[1]) if temporal else None
+
     bbox = cfg.get("bbox") if cfg.get("bbox") else None
+    lat = lon = None
     if bbox:
-        lat_start = bbox[1]
-        lat_end = bbox[-1]
-        lat = slice(lat_start, lat_end)
-        lon_start = bbox[0]
-        lon_end = bbox[2]
-        lon = slice(lon_start, lon_end)
+        west, south, east, north = bbox
+        lat, lon = slice(south, north), slice(west, east)
 
     kwargs = {
         "time": time_val,
@@ -199,7 +194,7 @@ def find_existing_data(filenames: list[str], dir: str) -> tuple[list[int], list[
     idx_to_download = list()
     existing_paths = list()
     for idx, name in enumerate(filenames):
-        path_to_file = PROJECT_ROOT / dir / name
+        path_to_file = dir / name
         if os.path.exists(
             path_to_file
         ):  # TODO also do some sort of file corruption check here eg comparing size on disk w granule metadata
@@ -242,5 +237,4 @@ def processed_path(params: dict, out_dir: Path) -> Path:
     """
     payload = json.dumps({"params": params}, sort_keys=True, default=str)
     digest = hashlib.sha256(payload.encode()).hexdigest()[:10]
-    print(out_dir)
     return out_dir / f"{params['short_name']}_{digest}.nc"
