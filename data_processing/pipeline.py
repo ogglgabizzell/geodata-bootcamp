@@ -32,11 +32,15 @@ def run_pipeline(dataset_name: str, out_dir: Path | None = None) -> Path:
         target_out_dir = Path(out_dir)
 
     out_path = processed_path(dataset_cfg, target_out_dir)
+    if out_path.exists():
+        logger.info(f"Using cached {out_path}")
+        return out_path
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     logger.info(f"Running pipeline for '{dataset_name}'")
     raw_data_path = fetch_dataset(dataset_name)
-    with open(open_downloaded_dataset(raw_data_path)) as ds:
+    with open_downloaded_dataset(raw_data_path) as ds:
         ds_subsetted = preprocess_raw_dataset(dataset=ds, params=dataset_cfg)
         save_data(ds_subsetted, out_path)
 
