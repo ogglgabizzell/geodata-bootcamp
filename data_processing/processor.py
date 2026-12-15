@@ -23,8 +23,6 @@ def subset_data(raw_dataset, params: dict) -> Dataset:
     kwargs = process_subsetting_argumets(params)
     subs_dataset = raw_dataset.sel(**kwargs)
 
-    subs_dataset = raw_dataset.sel(**kwargs)
-
     empty = [dim for dim in kwargs if subs_dataset.sizes[dim] == 0]
     if empty:
         logger.warning(f"Subsetting produced zero-length dimensions {empty} for {kwargs}")
