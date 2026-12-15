@@ -5,14 +5,14 @@ datasets:
     format: netcdf
     temporal: ["2020-01-01", "2020-12-31"]
     granule_idx: [0]  # two granules found for this dataset w complete overlap wrt temporal, keeping one
-    pp_steps: ["subset"]
+    pp_steps: ["normalize", "subset"]
 
   avhrr:
     short_name: AVHRR_OI-NCEI-L4-GLOB-v2.1
     version: 2.1
-    temporal: ["2010-01-01", "2020-12-31"]
+    temporal: ["1981-01-01", "2026-01-01"]
     bbox: [-170, -5, -120, 5]
-    pp_steps: ["subset", "aggregate"]
+    pp_steps: ["normalize", "subset", "aggregate"]
     aggr_params: {"time": "ME"}
 
 data_paths:

@@ -859,7 +859,7 @@ wheels = [
 [[package]]
 name = "geodata-bootcamp"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
     { name = "earthaccess" },
@@ -868,6 +868,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "netcdf4" },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "xarray" },
 ]
 
@@ -887,6 +888,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "netcdf4", specifier = ">=1.7.5.1.post1" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "xarray", specifier = ">=2026.12.0" },
 ]
 
