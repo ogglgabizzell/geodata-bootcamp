@@ -23,3 +23,5 @@ prereqs:
 
 
 will be updated but okay enough to be seen now!
+
+todos: cli, finish testing, homework!!
