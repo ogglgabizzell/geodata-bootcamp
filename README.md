@@ -1,25 +1,32 @@
 # geodata-bootcamp
+## Quick links
+- [ Why does this exist?](#why-does-this-exist)
 
-Adding code as I go thru tutorials and assignments in [this](https://discourse.pangeo.io/t/new-to-pangeo-a-quickstart-guide-for-data-analysts-and-engineers/2900)
+- [ Installation](#installation)
 
-things may be overengineered from time to time in an attempt to mimic production code!
+- [ Repository structure](#repository-structure)
 
-**FAQ from me to me**
+### Why does this exist?
+Short version:
+- I wanted to relearn to work with geo data (this repo is technically going thtu tutorials outlined [here](https://discourse.pangeo.io/t/new-to-pangeo-a-quickstart-guide-for-data-analysts-and-engineers/2900))
+- I've worked in the industry for the last 15ish years, so I don't have access to 99% of the code that I have written. This repo would allow people to see a small example of my code in action.
 
-Q: why are you loading the data in this strange way in xarr_fundamentals? tutorial shows a way easier way w a direct link
+If you want to know more details:
 
-A: Ye the https certificate has expired there so i went to the source, downloaded the first granule (there're two w complete 2020 overlap) + subsetted it
+The original idea was just to have a bunch of neat notebooks. However about 2 minutes into the first piece of homework I discovered the link the dataset had expired and I'd have to look for alternative soruces. After some research turns out all the datasets mentioned in all the homework assignments were available via earthaccess, but they're pretty heterogenous and would all need preprocessing. Hence it made sense to create a dataset-agnostic data processing pipeline, and leave notebooks for what they were made for -- data visualization and exploration.
 
+The intent behind the repo overall is to mimick production setup, with the caveat that production codebases of course come bigger in scale and size. That being said, I try my best to adhere to the production standards in terms of code quality and dev practices.
 
+Currently the repository is still actively updated.
 
-data was not accessible wanted to learn build something production ish and figure out how it works and what optimizations are possible at the same time
+Next on the list:
+- achieving a reasonable test coverage
+- adding a cli
+- finishing assignments
+- dig deeper into dask + parallel processing + data size scaling
 
-notebooks demonstrate functionality
+### Installation
+TODO dont forget earthaccess creds
 
-data_processing is core standardized module
-
-how to start: reminder to register w earthaccess + add creds into env or netrc
-prereqs:
-
-
-will be updated but okay enough to be seen now!
+### Repository structure
+TODO
