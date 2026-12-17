@@ -13,7 +13,7 @@ Short version:
 
 If you want to know more details:
 
-The original idea was just to have a bunch of neat notebooks. However about 2 minutes into the first piece of homework I discovered the link the dataset had expired and I'd have to look for alternative soruces. After some research Turns out all the datasets mentioned in all the homework assignments were available via earthaccess, so it made sense to create a dataset-agnostic data processing pipeline, and leave notebooks for what they were made for -- data visualization and exploration.
+The original idea was just to have a bunch of neat notebooks. However about 2 minutes into the first piece of homework I discovered the link the dataset had expired and I'd have to look for alternative soruces. After some research turns out all the datasets mentioned in all the homework assignments were available via earthaccess, but they're pretty heterogenous and would all need preprocessing. Hence it made sense to create a dataset-agnostic data processing pipeline, and leave notebooks for what they were made for -- data visualization and exploration.
 
 The intent behind the repo overall is to mimick production setup, with the caveat that production codebases of course come bigger in scale and size. That being said, I try my best to adhere to the production standards in terms of code quality and dev practices.
 
