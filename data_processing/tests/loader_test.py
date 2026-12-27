@@ -1,8 +1,9 @@
 from unittest.mock import MagicMock
 
 import pytest
+from earthaccess.exceptions import EulaNotAccepted
 
-import data_processing.loader as target  # replace with actual module path, e.g. data_processing.fetch
+import data_processing.loader as target
 
 
 def _make_granule(url: str) -> MagicMock:
@@ -103,3 +104,17 @@ def test_fetch_dataset_happy_path(dataset_env):
     assert out == ["/tmp/file.nc"]
     assert expected_dir.is_dir()
     dataset_env["fetch"].assert_called_once_with({"short_name": "AST_L1T"}, expected_dir)
+
+
+def test_fetch_from_earthdata_explains_unaccepted_eula(earthdata_mocks):
+    short_name = "TEST_DATASET"
+    # the fixture hardcodes the parsed short_name, so override it
+    target.process_dataset_arguments.return_value = {"short_name": short_name}
+
+    original = EulaNotAccepted("Eula Acceptance Failure")
+    earthdata_mocks["download"].side_effect = original
+
+    with pytest.raises(PermissionError, match=short_name) as exc_info:
+        target.fetch_from_earthdata({}, "/data/raw")
+
+    assert exc_info.value.__cause__ is original
