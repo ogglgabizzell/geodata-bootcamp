@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 
 import earthaccess
+from earthaccess.exceptions import EulaNotAccepted
 from xarray import Dataset
 
 from data_processing.utils.utils import (
@@ -57,7 +58,14 @@ def fetch_from_earthdata(params: dict, output_dir: str) -> list[str]:
     logger.info(
         "Downloading data..."
     )  # TODO add progress bar here? show_progress=True doesnt work that well in terminal
-    downloaded_paths = earthaccess.download([results[i] for i in idx_to_download], output_dir, show_progress=False)
+    try:
+        downloaded_paths = earthaccess.download([results[i] for i in idx_to_download], output_dir, show_progress=False)
+    except EulaNotAccepted as e:
+        raise PermissionError(
+            f"Earthdata has not authorized your account for '{short_name}'. "
+            "Log in at https://urs.earthdata.nasa.gov, approve the data provider's application "
+            "(Applications > Authorized Apps) and accept any pending EULAs, then rerun."
+        ) from e
     return downloaded_paths + existing_paths
 
 
