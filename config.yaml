@@ -11,9 +11,16 @@ datasets:
     short_name: AVHRR_OI-NCEI-L4-GLOB-v2.1
     version: 2.1
     temporal: ["1981-01-01", "2026-01-01"]
-    bbox: [-170, -5, -120, 5]
-    pp_steps: ["normalize", "subset", "aggregate"]
+    pp_steps: ["normalize", "aggregate"]
     aggr_params: {"time": "ME"}
+
+  gpcp:
+    short_name: GPCPMON
+    version: "3.3"
+    temporal: ["2016-01-01", "2025-12-31"]
+    pp_steps: ["normalize", "aggregate"]  # aggregate is there so time labels match avhrr ones
+    aggr_params: {"time": "ME"}
+
 
 data_paths:
   raw: data/raw
