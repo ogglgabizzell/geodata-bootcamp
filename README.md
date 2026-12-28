@@ -29,7 +29,7 @@ Next on the list:
 - ~~adding a cli~~
 - finishing assignments
 - dig deeper into dask + parallel processing and add parallel processing capabilities here (going with [dask-cookbook](https://github.com/ProjectPythia/dask-cookbook/tree/main/notebooks) for this)
-- fix data issues in assignment 2 
+- fix data issues in assignment 2
 
 ### Installation
 
