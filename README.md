@@ -28,7 +28,7 @@ Next on the list:
 - ~~achieving a reasonable test coverage~~
 - ~~adding a cli~~
 - finishing assignments
-- dig deeper into dask + parallel processing and add parallel processing capabilities here (going with [dask-cookbook](https://github.com/ProjectPythia/dask-cookbook/tree/main/notebooks) for this)
+- dig deeper into dask + parallel processing and add parallel processing capabilities here (going with [dask-cookbook](https://github.com/ProjectPythia/dask-cookbook/tree/main/notebooks) and [NCAR dask HPC best practices](https://github.com/NCAR/dask-tutorial) for this)
 - fix data issues in assignment 2
 
 ### Installation
