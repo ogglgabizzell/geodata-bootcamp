@@ -114,3 +114,4 @@ The `data/` directory is created on first run and is not tracked by git.
 
 ### Known issues
 1. I have somehow missed that avhrr dataset only goes back to 2016 so tasks 1 and 2 in more_xarray.ipynb work w truncated data and the plots are not as impressive as they should be.
+2. non sst vars should be dropped in avhrr before any other preprocessing happens
